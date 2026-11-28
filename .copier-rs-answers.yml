@@ -1,0 +1,14 @@
+
+# .copier-rs-answers.yml.jinja
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: v0.1.0
+_src_path: gh:karshosphere/template-rs
+project_description: AnonSurf ported for non-ParrotOS environments
+project_name_raw: AnonSurf+
+project_slug: anonsurf
+release_targets:
+- linux-arm32
+- linux-arm64
+- linux-x86
+- linux-x64
+- macOS-apple-silicon
