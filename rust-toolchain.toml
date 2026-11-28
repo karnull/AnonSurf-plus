@@ -1,0 +1,4 @@
+# the same toolchain as the build container, so the macOS runner builds with it too
+[toolchain]
+channel = "1.100.0"
+components = ["rustfmt", "clippy"]

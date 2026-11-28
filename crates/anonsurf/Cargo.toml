@@ -1,0 +1,9 @@
+[package]
+name = "anonsurf"
+edition.workspace = true
+description = "Anonsurf+ command line"
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anonsurf-core.workspace = true

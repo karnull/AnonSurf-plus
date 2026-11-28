@@ -1,0 +1,16 @@
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+# no version here: the Makefile compiles in the release version, see crates/core/src/args.rs
+edition = "2024"
+description = "AnonSurf ported for non-ParrotOS environments"
+license = "Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+anonsurf-core = { path = "crates/core" }
+
+[profile.release]
+strip = true
