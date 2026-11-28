@@ -1,0 +1,8 @@
+[package]
+name = "anonsurf-tor"
+edition.workspace = true
+description = "Tor as the Anonsurf+ backend"
+license.workspace = true
+publish.workspace = true
+
+[dependencies]

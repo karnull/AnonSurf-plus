@@ -7,7 +7,7 @@ VERSION := $(or $(patsubst v%,%,$(shell git describe --tags --match 'v[0-9]*' 2>
 endif
 RELEASE_TARGETS := linux-arm32 linux-arm64 linux-x86 linux-x64 macOS-apple-silicon
 
-# src/main.rs compiles this in, and cargo rebuilds whenever it changes
+# crates/core/src/args.rs compiles this in, and cargo rebuilds whenever it changes
 export PROJECT_VERSION := $(VERSION)
 
 .PHONY: build format format-dry-run test release

@@ -1,0 +1,8 @@
+[package]
+name = "anonsurf-dataplane"
+edition.workspace = true
+description = "The Anonsurf+ data plane"
+license.workspace = true
+publish.workspace = true
+
+[dependencies]

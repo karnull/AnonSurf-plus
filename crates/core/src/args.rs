@@ -1,49 +1,49 @@
-//! Entry point for Anonsurf+: reads the command line, prints the help
-//! or the version, and otherwise runs the program.
+//! Command-line handling shared by every binary: the help, the version, or
+//! the program itself.
 //!
 //! Copyright (c) 2026, Apache-2.0 licence
 
 use std::env;
 use std::process::ExitCode;
 
-const NAME: &str = env!("CARGO_PKG_NAME");
-
 /// The version the Makefile passes in, or Cargo's 0.0.0 for a plain `cargo build`.
-const VERSION: &str = match option_env!("PROJECT_VERSION") {
+pub const VERSION: &str = match option_env!("PROJECT_VERSION") {
     Some(version) => version,
     None => env!("CARGO_PKG_VERSION"),
 };
 
 /// What the command line asks for.
 #[derive(Debug, PartialEq)]
-enum Request {
+pub enum Request {
     Help,
     Version,
     Run(Vec<String>),
     UnknownOption(String),
 }
 
-fn main() -> ExitCode {
+/// Answers the help and the version for the binary `name`, and hands every
+/// other request to `run`.
+pub fn dispatch(name: &str, run: impl FnOnce(&[String]) -> ExitCode) -> ExitCode {
     match parse(env::args().skip(1).collect()) {
         Request::Help => {
-            println!("{}", help());
+            println!("{}", help(name));
             ExitCode::SUCCESS
         }
         Request::Version => {
-            println!("{NAME} {VERSION}");
+            println!("{name} {VERSION}");
             ExitCode::SUCCESS
         }
         Request::Run(arguments) => run(&arguments),
         Request::UnknownOption(option) => {
             eprintln!("unknown option: {option}");
-            eprintln!("{}", help());
+            eprintln!("{}", help(name));
             ExitCode::FAILURE
         }
     }
 }
 
 /// Works out the request from the arguments, program name excluded.
-fn parse(arguments: Vec<String>) -> Request {
+pub fn parse(arguments: Vec<String>) -> Request {
     let Some(first) = arguments.first() else {
         return Request::Help;
     };
@@ -55,24 +55,14 @@ fn parse(arguments: Vec<String>) -> Request {
     }
 }
 
-fn help() -> String {
+pub fn help(name: &str) -> String {
     format!(
-        "Usage: {NAME} [option] [argument...]\n\
+        "Usage: {name} [option] [argument...]\n\
          \n\
          Options:\n  \
          -h, --help       show this help and exit\n  \
          -v, --version    show the version and exit"
     )
-}
-
-/// The program itself, given every argument when the first is not an option.
-fn run(arguments: &[String]) -> ExitCode {
-    // TODO add code: for now the program prints its name and arguments
-    println!("{NAME}");
-    for argument in arguments {
-        println!("{argument}");
-    }
-    ExitCode::SUCCESS
 }
 
 #[cfg(test)]
@@ -110,5 +100,10 @@ mod tests {
             parse(arguments(&["one", "-two"])),
             Request::Run(arguments(&["one", "-two"]))
         );
+    }
+
+    #[test]
+    fn help_names_the_binary() {
+        assert!(help("surfer").starts_with("Usage: surfer "));
     }
 }

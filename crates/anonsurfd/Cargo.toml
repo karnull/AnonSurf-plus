@@ -1,0 +1,9 @@
+[package]
+name = "anonsurfd"
+edition.workspace = true
+description = "Anonsurf+ root daemon"
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anonsurf-core.workspace = true

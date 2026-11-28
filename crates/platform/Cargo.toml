@@ -1,0 +1,8 @@
+[package]
+name = "anonsurf-platform"
+edition.workspace = true
+description = "Changes Anonsurf+ makes to the operating system"
+license.workspace = true
+publish.workspace = true
+
+[dependencies]

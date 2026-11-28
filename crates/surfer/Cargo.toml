@@ -1,0 +1,9 @@
+[package]
+name = "surfer"
+edition.workspace = true
+description = "Anonsurf+ unprivileged data plane"
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anonsurf-core.workspace = true
