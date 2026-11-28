@@ -24,12 +24,14 @@ $ make build
 
 ### Run
 
+The workspace builds three binaries: `anonsurf`, the command line; `anonsurfd`, the root daemon; and `surfer`, the data plane. Only their help and version work so far.
+
 ```bash
 $ ./target/debug/anonsurf --help
 $ ./target/debug/anonsurf --version
 ```
 
-`--version` prints the version the Makefile compiles in: the one CI is releasing, or `git describe --tags` for a local build, or `0.0.0` with no tags or no git. `Cargo.toml` has no version of its own, so a plain `cargo build` also reports `0.0.0`.
+`--version` prints the version the Makefile compiles in: the one CI is releasing, or `git describe --tags` for a local build, or `0.0.0` with no tags or no git. The crates have no version of their own, so a plain `cargo build` also reports `0.0.0`.
 
 
 
@@ -41,7 +43,7 @@ $ ./target/debug/anonsurf --version
 $ make test
 ```
 
-Runs clippy with warnings as errors, then the unit tests in `src/` and the command-line tests in `tests/cli.rs`.
+Runs clippy with warnings as errors, then the unit tests and each binary's command-line tests in `crates/*/tests/cli.rs`, across the whole workspace.
 
 ### Formatting
 
@@ -62,9 +64,11 @@ $ make format-dry-run   # list files that need formatting
 
 ## Release
 
-`make release` builds the project for each release target chosen when it was generated (linux-arm32, linux-arm64, linux-x86, linux-x64, macOS-apple-silicon), writing one binary per target into `dist/`. With no targets, `dist/` is left empty.
+`make release` builds every binary for each release target, writing `dist/<binary>-<target>`. The only target for now is macOS-apple-silicon; the Linux targets are commented out in `RELEASE_TARGETS` in the `Makefile` until the Linux port is scoped.
 
-The targets are set in the `Makefile`, in `RELEASE_TARGETS`, and cross-compiled with cargo-zigbuild by `scripts/release.sh`. Linux builds link musl statically.
+`scripts/release.sh` builds Apple targets with plain cargo, and only on a Mac, because cross-compiling cannot link Apple frameworks; on any other host it skips them and leaves `dist/` empty. Other targets are cross-compiled with cargo-zigbuild, and Linux builds link musl statically.
+
+CI checks every pull request in the dev container on Linux and natively on a macOS runner, and releases take their macOS binaries from the macOS runner.
 
 
 
