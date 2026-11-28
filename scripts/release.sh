@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Cross-compiles one binary per release target into dist/, using cargo-zigbuild.
-# Usage: scripts/release.sh <name> [target...]
+# Builds every binary for each release target into dist/: Apple targets natively on
+# macOS, everything else cross-compiled with cargo-zigbuild.
+# Usage: scripts/release.sh "<binary...>" [target...]
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -20,8 +21,9 @@ rust_target() {
     esac
 }
 
-name="$1"
+read -r -a binaries <<< "$1"
 shift
+host="$(uname -s)"
 
 # the gnullvm standard library unwinds with libunwind, which zig only links when asked
 export CARGO_TARGET_AARCH64_PC_WINDOWS_GNULLVM_RUSTFLAGS="-C link-arg=-lunwind"
@@ -34,9 +36,22 @@ for target in "$@"; do
     if [[ "$target" == windows-* ]]; then
         suffix=".exe"
     fi
-    echo "Building $target"
-    rustup target add "$triple"
-    # Linux builds link musl statically, so they run on any distribution
-    cargo zigbuild --locked --release --target "$triple"
-    cp "target/$triple/release/$name$suffix" "dist/$name-$target$suffix"
+    if [[ "$triple" == *-apple-darwin ]]; then
+        # zig cannot link Apple frameworks, so Apple targets build only on a Mac
+        if [[ "$host" != Darwin ]]; then
+            echo "Skipping $target: it builds only on macOS"
+            continue
+        fi
+        echo "Building $target"
+        rustup target add "$triple"
+        cargo build --locked --release --workspace --target "$triple"
+    else
+        echo "Building $target"
+        rustup target add "$triple"
+        # Linux builds link musl statically, so they run on any distribution
+        cargo zigbuild --locked --release --workspace --target "$triple"
+    fi
+    for binary in "${binaries[@]}"; do
+        cp "target/$triple/release/$binary$suffix" "dist/$binary-$target$suffix"
+    done
 done
